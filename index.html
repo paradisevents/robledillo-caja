@@ -19,7 +19,7 @@ button.pri{background:var(--rojo);color:#fff;font-weight:700}
 button.ok{background:var(--verde);color:#fff;font-weight:700}
 button.sec{background:#fff;border:2px solid var(--borde)}
 button:disabled{opacity:.4}
-input,select{font:inherit;padding:12px;border:2px solid var(--borde);border-radius:10px;width:100%;background:#fff}
+input,select,textarea{font:inherit;padding:12px;border:2px solid var(--borde);border-radius:10px;width:100%;background:#fff}
 label{display:block;font-weight:600;margin:12px 0 4px}
 h2{margin:6px 0 12px;font-size:1.3rem}
 h3{margin:18px 0 8px;font-size:1.1rem}
@@ -28,7 +28,7 @@ header .t{flex:1;font-weight:800;font-size:1.05rem;line-height:1.2}
 header .t small{display:block;font-weight:500;opacity:.9;font-size:.82rem}
 header button{background:rgba(255,255,255,.2);color:#fff;padding:8px 12px;font-size:.9rem}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--borde);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;background:none;border-radius:0;padding:10px 2px;font-size:.78rem;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button{flex:1;min-width:0;background:none;border-radius:0;padding:10px 0;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button span{font-size:1.4rem}
 nav button.act{color:var(--rojo);font-weight:800;border-top:3px solid var(--rojo)}
 main{padding:12px 12px 90px;max-width:900px;margin:0 auto}
@@ -96,6 +96,33 @@ body.sinSesion main,body.sinSesion nav{visibility:hidden}
 body.conPrueba{padding-top:46px}
 body.conPrueba header{top:46px}
 body.conPrueba #login{padding-top:56px}
+
+/* ---- Horarios (cuadrante de turnos) ---- */
+textarea{width:100%;padding:12px;border:2px solid var(--borde);border-radius:10px;background:#fff;resize:vertical}
+.hScroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:2px solid var(--borde);border-radius:12px;margin:10px 0}
+.hTabla{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:.86rem}
+.hTabla th,.hTabla td{border-right:1px solid var(--borde);border-bottom:1px solid var(--borde);padding:6px 8px;vertical-align:top;text-align:center;min-width:112px}
+.hTabla thead th{background:var(--rojo);color:#fff;position:sticky;top:0}
+.hTabla th.hHora{min-width:96px;max-width:110px;background:#fdf2e9;color:var(--txt);text-align:left;position:sticky;left:0;z-index:2;font-weight:700;white-space:normal}
+.hTabla thead th.hHora{background:#922b21;color:#fff;z-index:3}
+.hTabla td div{padding:2px 0;font-weight:600}
+.hTabla td.h-falta{background:#f5b7b1;color:#922b21;font-weight:800}
+.hTabla td.h-falta .hfalta{font-size:.74rem;line-height:1.15;display:block;padding:4px 0}
+.hTabla td.h-na{background:linear-gradient(to top right,transparent calc(50% - 1.5px),#c0392b calc(50% - 1.5px),#c0392b calc(50% + 1.5px),transparent calc(50% + 1.5px)),linear-gradient(to bottom right,transparent calc(50% - 1.5px),#c0392b calc(50% - 1.5px),#c0392b calc(50% + 1.5px),transparent calc(50% + 1.5px)),#f4f4f4;min-height:42px}
+.hTabla .sr{position:absolute;left:-9999px}
+.hTabla .hedit{cursor:pointer;outline:2px dashed #2980b9;outline-offset:-3px}
+#horarioPrint{display:none}
+#horarioPrint h1{font-size:18px;margin:0 0 8px}
+#horarioPrint .hNota{font-weight:700;color:#922b21;margin-top:8px}
+@media print{
+  #horarioPrint{display:none}
+  body.impHorario *{visibility:hidden}
+  body.impHorario #horarioPrint,body.impHorario #horarioPrint *{visibility:visible}
+  body.impHorario #horarioPrint{display:block;position:absolute;left:0;top:0;width:100%;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #horarioPrint .hTabla{width:100%;font-size:12px}
+  #horarioPrint .hTabla thead th{position:static}
+  #horarioPrint .hTabla th.hHora{position:static}
+}
 
 .invBajo{background:#fadbd8;border-left:4px solid var(--rojo);padding:8px 10px;border-radius:8px;margin:6px 0}
 .invTabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
@@ -304,6 +331,10 @@ body.conPrueba #login{padding-top:56px}
   <p class="muted">Prototipo: los datos se guardan solo en este dispositivo. Varios móviles no comparten ventas todavía, y el candado de «una sola persona en caja» vale solo dentro de este móvil.</p>
 </section>
 
+<section class="vista" id="v-horarios">
+  <h2>🗓️ Horarios</h2>
+  <div id="horariosCont"></div>
+</section>
 <section class="vista" id="v-inventario">
   <h2>Inventario</h2>
   <p class="muted" id="invModoNota"></p>
@@ -379,6 +410,7 @@ body.conPrueba #login{padding-top:56px}
   <button data-v="cierre"><span>🔒</span>Cierre</button>
   <button data-v="informe"><span>📊</span>Cuentas</button>
   <button data-v="inventario"><span>📦</span>Inventario</button>
+  <button data-v="horarios"><span>🗓️</span>Horarios</button>
   <button data-v="ajustes"><span>⚙️</span>Ajustes</button>
 </nav>
 
@@ -425,7 +457,11 @@ body.conPrueba #login{padding-top:56px}
   <div class="barra"><button class="sec" id="npCancelar">Cancelar</button><button class="ok" id="npOk" style="flex:2">Guardar PIN</button></div>
 </div></div>
 
+<!-- ===== MODAL HORARIOS (editar hueco, día o franja) ===== -->
+<div class="modal" id="modalHorario"><div class="caja" id="mhCaja"></div></div>
+
 <div id="ticketPrint"></div>
+<div id="horarioPrint"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -455,11 +491,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '
 /* Inventario semilla: ids fijos para mapear productos ↔ consumibles */
 const INV_SEED = [
   {id: 'inv-mahou', tipo: 'consumible', nombre: 'Botellín Mahou', categoria: 'Bebidas', unidad: 'botellín', stock: 0, minimo: 24, costeUnitario: 0, notas: '', activo: true},
+  {id: 'inv-singluten', tipo: 'consumible', nombre: 'Botellín cerveza sin gluten', categoria: 'Bebidas', unidad: 'botellín', stock: 0, minimo: 12, costeUnitario: 0, notas: '', activo: true},
   {id: 'inv-agua', tipo: 'consumible', nombre: 'Agua', categoria: 'Bebidas', unidad: 'unidad', stock: 0, minimo: 12, costeUnitario: 0, notas: '', activo: true},
+  {id: 'inv-agua-gas', tipo: 'consumible', nombre: 'Agua con gas', categoria: 'Bebidas', unidad: 'unidad', stock: 0, minimo: 12, costeUnitario: 0, notas: '', activo: true},
   {id: 'inv-refresco', tipo: 'consumible', nombre: 'Refrescos', categoria: 'Bebidas', unidad: 'unidad', stock: 0, minimo: 12, costeUnitario: 0, notas: '', activo: true},
   {id: 'inv-copa', tipo: 'consumible', nombre: 'Copas (consumición)', categoria: 'Bebidas', unidad: 'unidad', stock: 0, minimo: 10, costeUnitario: 0, notas: '', activo: true},
   {id: 'inv-tinto', tipo: 'consumible', nombre: 'Tinto de verano', categoria: 'Bebidas', unidad: 'unidad', stock: 0, minimo: 12, costeUnitario: 0, notas: '', activo: true},
   {id: 'inv-mojito', tipo: 'consumible', nombre: 'Mojito', categoria: 'Bebidas', unidad: 'unidad', stock: 0, minimo: 10, costeUnitario: 0, notas: '', activo: true},
+  {id: 'inv-chupito', tipo: 'consumible', nombre: 'Chupitos', categoria: 'Bebidas', unidad: 'unidad', stock: 0, minimo: 20, costeUnitario: 0, notas: '', activo: true},
   {id: 'inv-perrito', tipo: 'consumible', nombre: 'Perritos', categoria: 'Comida', unidad: 'unidad', stock: 0, minimo: 20, costeUnitario: 0, notas: '', activo: true},
   {id: 'inv-vaso', tipo: 'consumible', nombre: 'Vasos', categoria: 'Consumibles', unidad: 'unidad', stock: 0, minimo: 50, costeUnitario: 0, notas: '', activo: true},
   {id: 'inv-hielo', tipo: 'consumible', nombre: 'Hielo', categoria: 'Consumibles', unidad: 'kg', stock: 0, minimo: 10, costeUnitario: 0, notas: '', activo: true},
@@ -467,21 +506,63 @@ const INV_SEED = [
   {id: 'inv-mesa', tipo: 'material', nombre: 'Mesa', categoria: 'Mobiliario', unidad: 'unidad', stock: 0, minimo: 0, costeUnitario: 0, notas: '', activo: true},
 ];
 const inventarioSemilla = () => INV_SEED.map(x => ({...x}));
+/* Precios REALES de las fiestas (Álvaro, 10/11/2026). Precio unitario en céntimos. */
 const PRODUCTOS_FIESTAS = [
-  {nombre: 'Botellín Mahou', precio: 140, emoji: '🍺', consumo: [{itemId: 'inv-mahou', cant: 1}]},
-  {nombre: 'Cubo 5 botellines', precio: 650, emoji: '🪣', consumo: [{itemId: 'inv-mahou', cant: 5}]},
+  {nombre: 'Cerveza', precio: 140, emoji: '🍺', consumo: [{itemId: 'inv-mahou', cant: 1}]},
+  {nombre: 'Cerveza sin gluten', precio: 140, emoji: '🌾', consumo: [{itemId: 'inv-singluten', cant: 1}]},
+  {nombre: 'Cubo de cerveza (5 botellines)', precio: 650, emoji: '🪣', consumo: [{itemId: 'inv-mahou', cant: 5}]},
+  {nombre: 'Copa', precio: 450, emoji: '🍸', consumo: [{itemId: 'inv-copa', cant: 1}]},
+  {nombre: 'Mojito', precio: 450, emoji: '🍹', consumo: [{itemId: 'inv-mojito', cant: 1}]},
+  {nombre: 'Refresco', precio: 200, emoji: '🥤', consumo: [{itemId: 'inv-refresco', cant: 1}]},
+  {nombre: 'Tinto de verano', precio: 150, emoji: '🍷', consumo: [{itemId: 'inv-tinto', cant: 1}]},
   {nombre: 'Agua', precio: 100, emoji: '💧', consumo: [{itemId: 'inv-agua', cant: 1}]},
-  {nombre: 'Refrescos', precio: 200, emoji: '🥤', consumo: [{itemId: 'inv-refresco', cant: 1}]},
-  {nombre: 'Copas', precio: 500, emoji: '🍸', consumo: [{itemId: 'inv-copa', cant: 1}]},
-  {nombre: 'Tinto de verano', precio: 200, emoji: '🍷', consumo: [{itemId: 'inv-tinto', cant: 1}]},
-  {nombre: 'Mojito', precio: 500, emoji: '🍹', consumo: [{itemId: 'inv-mojito', cant: 1}]},
-  {nombre: 'Perritos', precio: 200, emoji: '🌭', consumo: [{itemId: 'inv-perrito', cant: 1}]},
+  {nombre: 'Agua con gas', precio: 150, emoji: '💦', consumo: [{itemId: 'inv-agua-gas', cant: 1}]},
+  {nombre: 'Chupito', precio: 200, emoji: '🥃', consumo: [{itemId: 'inv-chupito', cant: 1}]},
+  {nombre: 'Perrito', precio: 200, emoji: '🌭', consumo: [{itemId: 'inv-perrito', cant: 1}]},
 ];
 const productosFiestas = () => PRODUCTOS_FIESTAS.map(p => ({...p, id: uid(), activo: true, consumo: (p.consumo || []).map(c => ({...c}))}));
+/* Productos por defecto ANTERIORES (v4): nombre, precio y nombre nuevo. Solo estos se renombran/actualizan al migrar. */
+const PROD_ANTIGUOS = [
+  {antes: 'Botellín Mahou', precioAntes: 140, nuevo: 'Cerveza'},
+  {antes: 'Cubo 5 botellines', precioAntes: 650, nuevo: 'Cubo de cerveza (5 botellines)'},
+  {antes: 'Agua', precioAntes: 100, nuevo: 'Agua'},
+  {antes: 'Refrescos', precioAntes: 200, nuevo: 'Refresco'},
+  {antes: 'Copas', precioAntes: 500, nuevo: 'Copa'},
+  {antes: 'Tinto de verano', precioAntes: 200, nuevo: 'Tinto de verano'},
+  {antes: 'Mojito', precioAntes: 500, nuevo: 'Mojito'},
+  {antes: 'Perritos', precioAntes: 200, nuevo: 'Perrito'},
+];
+const normNombre = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+/* Migración segura a los precios reales: se puede ejecutar varias veces sin duplicar nada.
+   · Un producto con el nombre antiguo se renombra; su precio solo cambia si seguía en el precio por defecto antiguo (si alguien lo cambió a mano, se respeta).
+   · Los productos que creó el usuario (otros nombres) no se tocan.
+   · Se añaden los productos nuevos que falten (comparando el nombre sin tildes ni mayúsculas).
+   Devuelve cuántos productos se han renombrado/actualizado y cuántos se han añadido. */
+function migrarProductosReales(prods) {
+  const r = {cambiados: 0, nuevos: 0};
+  const existe = (nombre, salvo) => prods.some(x => x !== salvo && normNombre(x.nombre) === normNombre(nombre));
+  for (const lg of PROD_ANTIGUOS) {
+    const ref = PRODUCTOS_FIESTAS.find(x => x.nombre === lg.nuevo);
+    const p = prods.find(x => normNombre(x.nombre) === normNombre(lg.antes));
+    if (!p || !ref) continue;
+    let cambio = false;
+    if (normNombre(lg.antes) !== normNombre(lg.nuevo)) { if (existe(lg.nuevo, p)) continue; p.nombre = ref.nombre; cambio = true; }
+    else if (p.nombre !== ref.nombre) { p.nombre = ref.nombre; cambio = true; }
+    if (p.precio === lg.precioAntes && p.precio !== ref.precio) { p.precio = ref.precio; cambio = true; }
+    if (!Array.isArray(p.consumo) || !p.consumo.length) { p.consumo = ref.consumo.map(c => ({...c})); cambio = true; }
+    if (cambio) r.cambiados++;
+  }
+  for (const ref of PRODUCTOS_FIESTAS) {
+    if (existe(ref.nombre, null)) continue;
+    prods.push({...ref, id: uid(), activo: true, consumo: ref.consumo.map(c => ({...c}))}); r.nuevos++;
+  }
+  return r;
+}
+const horariosVacio = () => ({anio: 2027, dias: [], franjas: [], celdas: {}, ts: 0});
 
 function estadoInicial() {
   return {
-    ajustes: {fiesta: 'Fiestas Robledillo 2027', pie: '¡Gracias y felices fiestas!', autoImprimir: true, quitarAcentos: true, bloqueoMin: 3, valePorConsumicion: false, modoPrueba: true},
+    ajustes: {fiesta: 'Fiestas Robledillo 2027', pie: '¡Gracias y felices fiestas!', autoImprimir: true, quitarAcentos: true, bloqueoMin: 3, valePorConsumicion: false, modoPrueba: true, preciosReales: '2026-11-10'},
     productos: productosFiestas(),
     productosSonEjemplo: false,  // true solo en datos antiguos que aún tienen los productos de ejemplo del prototipo
     ventas: [],   // {id, ts, persona, turnoId, lineas:[{nombre,precio,cant}], total, entregado, cambio, anulada, invAfectado}
@@ -492,6 +573,7 @@ function estadoInicial() {
     usuarios: [],        // {id, nombre, rol: superadmin|contabilidad|cajero, sal, hash (SHA-256 de sal+PIN), activo, creado}
     registro: [],        // registro de accesos: {id, ts, tipo, usuarioId, nombre, rol, turnoId, detalle}
     inventario: inventarioSemilla(), // {id, tipo:consumible|material, nombre, categoria, unidad, stock, minimo, costeUnitario, notas, activo}
+    horarios: horariosVacio(), // cuadrante de turnos: {anio, dias:[{id,nombre,fecha}], franjas:[{id,nombre,inicio,fin}], celdas:{'diaId|franjaId':{personas:[],na,ts}}}
     movimientos: [],     // {id, ts, año, tipo:inicial|compra|venta|ajuste|anulacion, itemId, cantidad, usuarioId, nombre, nota, ventaId, coste}
   };
 }
@@ -517,6 +599,9 @@ function cargar() {
         for (const s of INV_SEED) if (!d.inventario.some(i => i.id === s.id)) { d.inventario.push({...s}); cambiado = true; }
       }
       if (!Array.isArray(d.movimientos)) { d.movimientos = []; cambiado = true; }
+      if (!d.horarios || !Array.isArray(d.horarios.dias) || !Array.isArray(d.horarios.franjas) || typeof d.horarios.celdas !== 'object' || !d.horarios.celdas) { d.horarios = horariosVacio(); cambiado = true; }
+      // Precios reales (10/11/2026): migración única y segura de los productos por defecto antiguos. Si aún eran los de EJEMPLO no se toca (ver arriba).
+      if (!d.ajustes.preciosReales && !d.productosSonEjemplo && Array.isArray(d.productos)) { migrarProductosReales(d.productos); d.ajustes.preciosReales = '2026-11-10'; cambiado = true; }
       // Asegurar mapeo de consumo en productos conocidos sin consumo
       for (const p of d.productos || []) {
         if (!Array.isArray(p.consumo)) {
@@ -611,9 +696,9 @@ function pintarBanner() {
    ===================================================================== */
 const ROLES = {superadmin: 'Superadmin', contabilidad: 'Contabilidad', cajero: 'Cajero/a'};
 const PERMISOS = {                       // pestañas que ve cada rol
-  superadmin: ['caja', 'gastos', 'cierre', 'informe', 'inventario', 'ajustes'],
-  contabilidad: ['gastos', 'cierre', 'informe', 'inventario'],
-  cajero: ['caja', 'cierre'],
+  superadmin: ['caja', 'gastos', 'cierre', 'informe', 'inventario', 'horarios', 'ajustes'],
+  contabilidad: ['gastos', 'cierre', 'informe', 'inventario', 'horarios'],
+  cajero: ['caja', 'cierre', 'horarios'],
 };
 const puedeVenderRol = r => r === 'cajero' || r === 'superadmin';
 let sesion = null;          // usuario con la sesión abierta (objeto de DB.usuarios)
@@ -980,7 +1065,7 @@ function textoTicket(v) {
 function imprimirNavegador(v) {
   const t = textoTicket(v), c = s => s.length > ANCHO ? s : ' '.repeat(Math.floor((ANCHO - s.length) / 2)) + s;
   $('#ticketPrint').textContent = [c(t.cabecera), ...(t.marcaPrueba ? [c(t.marcaPrueba)] : []), c(t.fecha), ...t.cuerpo, t.total, '', ...t.pagos, '', t.cajero, t.ref, '', c(t.pie), ''].join('\n');
-  window.print();
+  document.body.classList.remove('impHorario'); window.print();
 }
 
 /* ---- Web Bluetooth + ESC/POS genérico ---- */
@@ -1094,7 +1179,7 @@ async function imprimirValesBT(v) {
     await Impresora.enviar(escposVales(v)); toast(listaVales(v).length + ' vales impresos');
   } catch (e) { alert('Error al imprimir: ' + e.message + '\nPuedes usar "Imprimir (navegador)".'); }
 }
-function imprimirValesNavegador(v) { $('#ticketPrint').textContent = textoVales(v); window.print(); }
+function imprimirValesNavegador(v) { $('#ticketPrint').textContent = textoVales(v); document.body.classList.remove('impHorario'); window.print(); }
 const imprimirVales = v => (navigator.bluetooth ? imprimirValesBT(v) : imprimirValesNavegador(v));
 // Lo que sale al cobrar / al pulsar «Ticketera»: un ticket por pedido (por defecto) o un vale por consumición.
 const imprimirPedidoBT = v => (DB.ajustes.valePorConsumicion ? imprimirValesBT(v) : imprimirBT(v));
@@ -1274,6 +1359,7 @@ function hojas() {
       ...(DB.inventario || []).map(i => [i.id, i.tipo, i.nombre, i.categoria, i.unidad, i.stock, i.minimo, i.costeUnitario ? num(i.costeUnitario) : '', i.notas || '', i.activo === false ? 'No' : 'Sí', modo])],
     movimientos: [['Id', 'Fecha y hora', 'Año', 'Tipo', 'Artículo', 'Id artículo', 'Cantidad', 'Usuario', 'Nota', 'Id venta', 'Coste', 'Modo'],
       ...(DB.movimientos || []).map(m => { const it = (DB.inventario || []).find(i => i.id === m.itemId); return [m.id, fechaHora(m.ts), m.año, TIPOS_MOV[m.tipo] || m.tipo, it ? it.nombre : '', m.itemId, m.cantidad, m.nombre, m.nota || '', m.ventaId || '', m.coste ? num(m.coste) : '', modo]; })],
+    horarios: horariosCSVFilas(),
   };
 }
 function descargar(nombre, contenido, tipo) {
@@ -1289,7 +1375,7 @@ $('#btnExcel').onclick = () => {
   if (!puedeExportar()) return;
   const x = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const celda = c => { const s = String(c ?? ''); const n = /^-?\d+(,\d+)?$/.test(s) ? s.replace(',', '.') : null; return n !== null ? `<Cell><Data ss:Type="Number">${n}</Data></Cell>` : `<Cell><Data ss:Type="String">${x(s)}</Data></Cell>`; };
-  const H = hojas(), nombres = {resumen: 'Resumen', ventas: 'Ventas', lineas: 'Lineas', gastos: 'Gastos', turnos: 'Turnos', accesos: 'Accesos', inventario: 'Inventario', movimientos: 'Movimientos'};
+  const H = hojas(), nombres = {resumen: 'Resumen', ventas: 'Ventas', lineas: 'Lineas', gastos: 'Gastos', turnos: 'Turnos', accesos: 'Accesos', inventario: 'Inventario', movimientos: 'Movimientos', horarios: 'Horarios'};
   const xml = '<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
     Object.keys(H).map(k => `<Worksheet ss:Name="${nombres[k]}"><Table>${H[k].map(f => '<Row>' + f.map(celda).join('') + '</Row>').join('')}</Table></Worksheet>`).join('') + '</Workbook>';
   descargar(`caja-fiestas-${sufijo()}.xls`, xml, 'application/vnd.ms-excel');
@@ -1438,8 +1524,8 @@ $('#btnBorrarTodo').onclick = async () => {
   if (!confirm('¿Borrar TODAS las ventas, gastos y turnos de este dispositivo?')) return;
   if (prompt('Escribe BORRAR para confirmar') !== 'BORRAR') return;
   // Se conservan los usuarios (y sus PIN) para no dejar la app sin superadmin; el registro empieza de cero con esta anotación.
-  const usuarios = DB.usuarios, quien = sesion;
-  DB = estadoInicial(); DB.usuarios = usuarios; recargarSesion(quien); registrar('datos', 'Borrado de todos los datos de ventas, gastos y turnos', {quien});
+  const usuarios = DB.usuarios, quien = sesion, horariosPrevios = DB.horarios;
+  DB = estadoInicial(); DB.usuarios = usuarios; DB.horarios = horariosPrevios; recargarSesion(quien); registrar('datos', 'Borrado de todos los datos de ventas, gastos y turnos', {quien});
   await FotoDB.vaciar(); guardar({tipo: 'borrarTodo'}); carrito = []; pintarTodo(); toast('Datos borrados');
 };
 
@@ -1463,22 +1549,23 @@ async function exportarDatosMovil() {
   const quien = sesion.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-');
   registrar('datos', 'Descarga de datos de este móvil para Contabilidad'); guardar({tipo: 'acceso'});
   descargar(`caja-datos-${quien}-${marcaArchivo()}.json`, JSON.stringify({tipo: 'cajaFiestas-datos', version: 2, dispositivo: ID_DISPOSITIVO, exportadoPor: sesion.nombre, ts: Date.now(),
-    ventas: DB.ventas, turnos: DB.turnos, gastos: DB.gastos, registro: DB.registro, personas: DB.personas, inventario: DB.inventario, movimientos: DB.movimientos, fotos}), 'application/json');
+    ventas: DB.ventas, turnos: DB.turnos, gastos: DB.gastos, registro: DB.registro, personas: DB.personas, inventario: DB.inventario, movimientos: DB.movimientos, horarios: DB.horarios, fotos}), 'application/json');
 }
 // Fusiona sin duplicar: añade lo que no existe (por id) y actualiza ventas anuladas.
 async function fusionarDatos(d, nombreArchivo) {
   const src = d.tipo === 'cajaFiestas-datos' ? d : d.DB;   // también vale una copia de seguridad completa
   if (!src || !Array.isArray(src.ventas)) throw new Error('El archivo no tiene datos de la caja');
-  const r = {ventas: 0, turnos: 0, gastos: 0, registro: 0, anuladas: 0, inventario: 0, movimientos: 0};
+  const r = {ventas: 0, turnos: 0, gastos: 0, registro: 0, anuladas: 0, inventario: 0, movimientos: 0, horarios: 0};
   if (!Array.isArray(DB.inventario)) DB.inventario = [];
   if (!Array.isArray(DB.movimientos)) DB.movimientos = [];
   const fus = (k, extra) => { const ids = new Set(DB[k].map(x => x.id)); for (const x of src[k] || []) { if (!x || !x.id) continue; if (!ids.has(x.id)) { DB[k].push(extra ? {...x, ...extra} : x); ids.add(x.id); r[k]++; } } };
   fus('ventas'); fus('turnos', d.dispositivo && d.dispositivo !== ID_DISPOSITIVO ? {origen: d.dispositivo} : null); fus('gastos'); fus('registro'); fus('inventario'); fus('movimientos');
   for (const v of src.ventas) { const mia = DB.ventas.find(x => x.id === v.id); if (mia && v.anulada && !mia.anulada) { mia.anulada = true; mia.anuladaPor = v.anuladaPor; r.anuladas++; } }
+  if (src.horarios) { const h = juntarHorarios(DB.horarios, src.horarios); r.horarios = h.dias + h.franjas + h.celdas; }
   for (const p of src.personas || []) if (!DB.personas.includes(p)) DB.personas.push(p);
   const fotos = d.fotos || {}; for (const [id, u] of Object.entries(fotos)) if (u && DB.gastos.some(g => g.id === id)) await FotoDB.poner(id, u);
   DB.ventas.sort((a, b) => a.ts - b.ts); DB.turnos.sort((a, b) => a.inicio - b.inicio); DB.registro.sort((a, b) => a.ts - b.ts);
-  registrar('datos', `Fusión de ${nombreArchivo}${d.exportadoPor ? ' (de ' + d.exportadoPor + ')' : ''}: +${r.ventas} ventas, +${r.turnos} turnos, +${r.gastos} gastos, +${r.registro} registros`);
+  registrar('datos', `Fusión de ${nombreArchivo}${d.exportadoPor ? ' (de ' + d.exportadoPor + ')' : ''}: +${r.ventas} ventas, +${r.turnos} turnos, +${r.gastos} gastos, +${r.registro} registros${r.horarios ? ', +' + r.horarios + ' cambios de horarios' : ''}`);
   guardar({tipo: 'fusion'}); return r;
 }
 $('#btnDatosMovil').onclick = exportarDatosMovil;
@@ -1488,7 +1575,7 @@ $('#fileFusionar').onchange = async e => {
   if (!puedeExportar()) return;
   const msgs = [];
   for (const f of files) {
-    try { const r = await fusionarDatos(JSON.parse(await f.text()), f.name); msgs.push(`${f.name}: +${r.ventas} ventas, +${r.turnos} turnos, +${r.gastos} gastos${r.anuladas ? ', ' + r.anuladas + ' anuladas' : ''} (lo repetido se ignora)`); }
+    try { const r = await fusionarDatos(JSON.parse(await f.text()), f.name); msgs.push(`${f.name}: +${r.ventas} ventas, +${r.turnos} turnos, +${r.gastos} gastos${r.anuladas ? ', ' + r.anuladas + ' anuladas' : ''} ${r.horarios ? ', ' + r.horarios + ' cambios en horarios' : ''} (lo repetido se ignora)`); }
     catch (err) { msgs.push(`${f.name}: no se pudo juntar (${err.message})`); }
   }
   pintarTodo(); alert(msgs.join('\n'));
@@ -1498,7 +1585,7 @@ $('#btnExpConfig').onclick = () => {
   if (!esAdmin()) return;
   registrar('usuario', 'Exportación de usuarios y productos'); guardar({tipo: 'acceso'});
   descargar(`caja-config-${marcaArchivo()}.json`, JSON.stringify({tipo: 'cajaFiestas-config', version: 2, ts: Date.now(), exportadoPor: sesion.nombre,
-    usuarios: DB.usuarios, productos: DB.productos, ajustes: DB.ajustes, inventario: DB.inventario}), 'application/json');
+    usuarios: DB.usuarios, productos: DB.productos, ajustes: DB.ajustes, inventario: DB.inventario, horarios: DB.horarios}), 'application/json');
 };
 $('#btnImpConfig').onclick = () => $('#fileConfig').click();
 $('#fileConfig').onchange = async e => {
@@ -1515,7 +1602,13 @@ $('#fileConfig').onchange = async e => {
       else { DB.usuarios.push({...u}); nuevos++; }
     }
     if (!superadminsActivos().length) throw new Error('Quedaría sin superadmin; no se aplica');
-    if (conProd) { DB.productos = d.productos.map(p => ({...p})); DB.productosSonEjemplo = false; carrito = []; }
+    if (conProd) { DB.productos = d.productos.map(p => ({...p})); DB.productosSonEjemplo = false; carrito = []; migrarProductosReales(DB.productos); }
+    let hTxt = '';
+    if (d.horarios && Array.isArray(d.horarios.dias) && Array.isArray(d.horarios.franjas) && (d.horarios.dias.length || d.horarios.franjas.length)) {
+      if (confirm(`El archivo trae un cuadrante de horarios (${d.horarios.dias.length} días y ${d.horarios.franjas.length} franjas). ¿Sustituir el de este móvil por ese?\n(Aceptar = sustituir; Cancelar = juntarlo con el de este móvil sin borrar nada)`)) {
+        const h = d.horarios; DB.horarios = {anio: h.anio || 2027, dias: h.dias.map(x => ({...x})), franjas: h.franjas.map(x => ({...x})), celdas: JSON.parse(JSON.stringify(h.celdas || {})), ts: h.ts || Date.now()}; hTxt = ', horarios sustituidos';
+      } else { const h = juntarHorarios(DB.horarios, d.horarios); hTxt = `, horarios juntados (+${h.dias} días, +${h.franjas} franjas, ${h.celdas} huecos)`; }
+    }
     if (d.ajustes) for (const k of ['fiesta', 'pie', 'quitarAcentos', 'autoImprimir', 'valePorConsumicion', 'bloqueoMin', 'modoPrueba']) if (k in d.ajustes) DB.ajustes[k] = d.ajustes[k];
     if (Array.isArray(d.inventario) && d.inventario.length) {
       const ids = new Set(DB.inventario.map(i => i.id));
@@ -1525,9 +1618,9 @@ $('#fileConfig').onchange = async e => {
         if (mio) Object.assign(mio, it); else { DB.inventario.push({...it}); ids.add(it.id); }
       }
     }
-    registrar('usuario', `Importación de ${f.name}: ${nuevos} usuarios nuevos, ${act} actualizados${conProd ? ', productos sustituidos' : ''}`);
+    registrar('usuario', `Importación de ${f.name}: ${nuevos} usuarios nuevos, ${act} actualizados${conProd ? ', productos sustituidos' : ''}${hTxt}`);
     guardar({tipo: 'config'}); recargarSesion(sesion); pintarTodo();
-    alert(`Hecho: ${nuevos} usuarios nuevos, ${act} actualizados${conProd ? ' y productos sustituidos' : ''}.` + (saltados.length ? `\nNo se importaron (ya hay otro usuario con ese nombre): ${saltados.join(', ')}` : ''));
+    alert(`Hecho: ${nuevos} usuarios nuevos, ${act} actualizados${conProd ? ' y productos sustituidos' : ''}${hTxt}.` + (saltados.length ? `\nNo se importaron (ya hay otro usuario con ese nombre): ${saltados.join(', ')}` : ''));
   } catch (err) { alert('No se pudo importar: ' + err.message); }
 };
 
@@ -1749,8 +1842,266 @@ function pintarTodo() {
   if (perm.includes('gastos')) pintarGastos();
   if (perm.includes('informe')) pintarInforme();
   if (perm.includes('inventario')) pintarInventario();
+  if (perm.includes('horarios')) pintarHorarios();
   if (perm.includes('ajustes')) pintarAjustes();
 }
+
+/* =====================================================================
+   HORARIOS · cuadrante de turnos de los voluntarios
+   ---------------------------------------------------------------------
+   · Días en columnas y franjas horarias en filas; en cada hueco, varios nombres.
+   · Un hueco puede marcarse «No aplica» (casilla tachada con dos rayas rojas).
+   · Un hueco aplicable y sin nadie sale en ROJO: «A falta de voluntarios en los
+     huecos rojos, se cerrará el chiringuito».
+   · Edita solo superadmin y contabilidad. Cajeros y demás lo ven en solo lectura.
+   · DB.horarios = {anio, dias:[{id,nombre,fecha?}], franjas:[{id,nombre,inicio?,fin?}],
+                    celdas:{'diaId|franjaId': {personas:[], na, ts}}, ts}
+   · Fusión entre móviles (juntarHorarios): se añaden días y franjas que falten (por id);
+     en cada hueco gana el cambio más reciente (ts). Los días o franjas BORRADOS no se
+     borran en otros móviles: para eso, importar la configuración y elegir «sustituir».
+   · «Ahora»: si el día tiene fecha y la franja hora de inicio y fin, se muestra quién
+     está de turno en este momento (las franjas de madrugada pertenecen a la columna del día anterior).
+   ===================================================================== */
+const HORARIO_NOTA = 'A falta de voluntarios en los huecos rojos, se cerrará el chiringuito';
+// Estructura del cuadrante del año pasado: días, franjas y huecos «No aplica» del jueves (sin nombres). Ids fijos para que dos móviles que la carguen coincidan al juntar datos.
+const HORARIO_ESTRUCTURA_ANTERIOR = {
+  dias: [{id: 'hd-a1', nombre: 'Jueves 13'}, {id: 'hd-a2', nombre: 'Viernes 14'}, {id: 'hd-a3', nombre: 'Sábado 15'}],
+  franjas: [
+    ['hf-a01', '13:30-14:30', '13:30', '14:30'], ['hf-a02', '14:30-15:30', '14:30', '15:30'], ['hf-a03', '17:00-18:30', '17:00', '18:30'],
+    ['hf-a04', '18:30-20:00', '18:30', '20:00'], ['hf-a05', '20:00-22:00', '20:00', '22:00'], ['hf-a06', '22:00-00:30', '22:00', '00:30'],
+    ['hf-a07', '00:30-2:00', '00:30', '02:00'], ['hf-a08', '2:00-3:30', '02:00', '03:30'], ['hf-a09', '3:30-5:00', '03:30', '05:00'],
+    ['hf-a10', 'Cierre + Recarga', '', ''],
+  ].map(([id, nombre, inicio, fin]) => ({id, nombre, inicio, fin})),
+  // Solo el jueves: 14:30-15:30, 00:30-2:00, 2:00-3:30, 3:30-5:00 y Cierre + Recarga. Viernes y sábado aplican enteros.
+  na: [['hd-a1', 'hf-a02'], ['hd-a1', 'hf-a07'], ['hd-a1', 'hf-a08'], ['hd-a1', 'hf-a09'], ['hd-a1', 'hf-a10']],
+};
+const puedeEditarHorario = () => !!(sesion && (sesion.rol === 'superadmin' || sesion.rol === 'contabilidad'));
+let horarioEditaId = null;   // id del usuario que tiene activado el modo edición
+const horarioEditando = () => !!(sesion && horarioEditaId === sesion.id && puedeEditarHorario());
+const hClave = (d, f) => d + '|' + f;
+const hCelda = (d, f) => { const c = DB.horarios.celdas[hClave(d, f)]; return c ? {personas: c.personas || [], na: !!c.na, ts: c.ts || 0} : {personas: [], na: false, ts: 0}; };
+const hEstado = c => c.na ? 'na' : (c.personas.length ? 'ok' : 'falta');
+const hHora = t => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(t || '').trim()); return m && +m[1] < 24 && +m[2] < 60 ? pad(+m[1]) + ':' + m[2] : ''; };
+function hHuecosRojos() { let n = 0; for (const d of DB.horarios.dias) for (const f of DB.horarios.franjas) if (hEstado(hCelda(d.id, f.id)) === 'falta') n++; return n; }
+function hParseNombres(txt) {
+  const vistos = new Set(), r = [];
+  for (const n of String(txt || '').split(/[\n,;]+/).map(x => x.trim().replace(/\s+/g, ' ')).filter(Boolean)) { const k = normNombre(n); if (!vistos.has(k)) { vistos.add(k); r.push(n); } }
+  return r;
+}
+function hSugerencias() {
+  const vistos = new Map();
+  const add = n => { n = String(n || '').trim(); if (n && !vistos.has(normNombre(n))) vistos.set(normNombre(n), n); };
+  usuariosActivos().forEach(u => add(u.nombre)); (DB.personas || []).forEach(add);
+  Object.values(DB.horarios.celdas).forEach(c => (c.personas || []).forEach(add));
+  return [...vistos.values()].sort((a, b) => a.localeCompare(b, 'es'));
+}
+function hTablaHTML(editando) {
+  const H = DB.horarios;
+  if (!H.dias.length || !H.franjas.length) return '';
+  const ed = editando ? ' hedit' : '';
+  let h = `<table class="hTabla"><thead><tr><th class="hHora">Horario</th>` + H.dias.map(d => `<th class="${ed}" data-hdia="${esc(d.id)}">${esc(d.nombre)}</th>`).join('') + '</tr></thead><tbody>';
+  for (const f of H.franjas) {
+    h += `<tr><th class="hHora${ed}" data-hfr="${esc(f.id)}">${esc(f.nombre)}</th>`;
+    for (const d of H.dias) {
+      const c = hCelda(d.id, f.id), e = hEstado(c);
+      h += `<td class="h-${e}${ed}" data-hd="${esc(d.id)}" data-hf="${esc(f.id)}">` +
+        (e === 'na' ? '<span class="sr">No aplica</span>' : e === 'falta' ? '<span class="hfalta">Faltan voluntarios</span>' : c.personas.map(p => `<div>${esc(p)}</div>`).join('')) + '</td>';
+    }
+    h += '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+function horariosCSVFilas() {
+  const H = DB.horarios;
+  const filas = [['Cuadrante de turnos ' + H.anio], ['Franja', ...H.dias.map(d => d.nombre)]];
+  for (const f of H.franjas) filas.push([f.nombre, ...H.dias.map(d => { const c = hCelda(d.id, f.id); return c.na ? 'NO APLICA' : c.personas.length ? c.personas.join(' / ') : 'FALTAN VOLUNTARIOS'; })]);
+  filas.push([], [HORARIO_NOTA]);
+  return filas;
+}
+function horarioAhora(ahora = new Date()) {
+  for (const d of DB.horarios.dias) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha || '')) continue;
+    const [y, m, dd] = d.fecha.split('-').map(Number);
+    for (const f of DB.horarios.franjas) {
+      const ini = hHora(f.inicio), fin = hHora(f.fin); if (!ini || !fin) continue;
+      const [hi, mi] = ini.split(':').map(Number), [hf, mf] = fin.split(':').map(Number);
+      const sh = hi < 6 ? 1 : 0, eh = (hf * 60 + mf <= hi * 60 + mi) ? sh + 1 : sh;   // madrugada = columna del día anterior
+      const a = new Date(y, m - 1, dd + sh, hi, mi), b = new Date(y, m - 1, dd + eh, hf, mf);
+      if (ahora >= a && ahora < b) return {dia: d, franja: f, celda: hCelda(d.id, f.id)};
+    }
+  }
+  return null;
+}
+function pintarHorarioAhora() {
+  const el = $('#hAhora'); if (!el) return;
+  const r = horarioAhora();
+  if (!r) { el.innerHTML = ''; return; }
+  const e = hEstado(r.celda);
+  el.innerHTML = `<div class="aviso ${e === 'ok' ? 'verde' : 'rojo'}"><b>🕒 Ahora:</b> ${esc(r.dia.nombre)} · ${esc(r.franja.nombre)}<br>` +
+    (e === 'ok' ? esc(r.celda.personas.join(', ')) : e === 'na' ? 'Franja que no aplica' : '⚠️ Sin voluntarios apuntados') + '</div>';
+}
+function pintarHorarios() {
+  const cont = $('#horariosCont'); if (!cont) return;
+  const H = DB.horarios, puede = puedeEditarHorario(), ed = horarioEditando(), vacio = !H.dias.length || !H.franjas.length;
+  let h = '<div id="hAhora"></div>';
+  h += `<div class="barra" style="margin-bottom:6px">${puede ? `<button class="${ed ? 'ok' : 'sec'}" id="hEditar">${ed ? '✅ Terminar de editar' : '✏️ Editar cuadrante'}</button>` : ''}` +
+    `<button class="sec" id="hImprimir">🖨️ Imprimir</button><button class="sec" id="hCsv">⬇️ CSV</button></div>`;
+  if (vacio) {
+    h += `<div class="card"><b>Todavía no hay cuadrante de horarios para ${esc(H.anio)}.</b>` +
+      (puede ? '<p class="muted">Pulsa «Editar cuadrante» para añadir días y franjas, o carga la estructura del año pasado (días, franjas y los huecos del jueves que no aplicaban, sin nombres).</p>' : '<p class="muted">Cuando lo prepare el equipo de administración aparecerá aquí.</p>') + '</div>';
+  } else {
+    const rojos = hHuecosRojos();
+    h += `<h3 style="margin-top:8px">Cuadrante de turnos ${esc(H.anio)}</h3>`;
+    h += `<div class="hScroll" id="hScroll">${hTablaHTML(ed)}</div>`;
+    h += `<div class="aviso rojo"><b>${esc(HORARIO_NOTA)}</b><br><span id="hRojos">${rojos ? `Quedan ${rojos} hueco${rojos === 1 ? '' : 's'} rojo${rojos === 1 ? '' : 's'} por cubrir.` : '✅ Todos los huecos tienen voluntarios.'}</span></div>`;
+    h += `<p class="muted">Desliza la tabla hacia los lados para ver todos los días.${ed ? ' Toca un hueco para poner nombres, o un día o una franja para cambiarlos.' : puede ? '' : ' Solo se puede consultar: lo edita administración.'}</p>`;
+  }
+  if (ed) {
+    h += `<div class="card"><h3 style="margin-top:0">Editar cuadrante</h3>
+      <label for="hAnio">Año de las fiestas</label><input id="hAnio" type="number" inputmode="numeric" value="${esc(H.anio)}">
+      <div class="barra" style="margin-top:10px"><button class="sec" id="hNuevoDia">＋ Añadir día</button><button class="sec" id="hNuevaFranja">＋ Añadir franja</button></div>
+      <div class="barra" style="margin-top:8px"><button class="sec" id="hCargarAnterior">📋 Cargar estructura del año pasado</button></div>
+      <p class="muted">La estructura del año pasado trae los días, las franjas y los huecos del jueves que no aplicaban, <b>sin nombres</b>. Las fechas y los nombres de este año hay que ponerlos. En viernes y sábado aplican todas las franjas.</p>
+      <div class="barra" style="margin-top:8px"><button class="sec" id="hVaciarNombres">🧹 Quitar todos los nombres</button><button class="sec" id="hBorrarTodo" style="color:var(--rojo)">🗑️ Borrar cuadrante</button></div></div>`;
+  }
+  cont.innerHTML = h;
+  pintarHorarioAhora();
+}
+function hGuardar(detalle) {
+  DB.horarios.ts = Date.now(); if (detalle) registrar('datos', 'Horarios: ' + detalle);
+  guardar({tipo: 'horarios'}); pintarHorarios();
+}
+function hAbrirModal(html) { $('#mhCaja').innerHTML = html; $('#modalHorario').classList.add('act'); }
+function hCerrarModal() { $('#modalHorario').classList.remove('act'); $('#mhCaja').innerHTML = ''; }
+function hModalCelda(dId, fId) {
+  const d = DB.horarios.dias.find(x => x.id === dId), f = DB.horarios.franjas.find(x => x.id === fId); if (!d || !f) return;
+  const c = hCelda(dId, fId);
+  hAbrirModal(`<h2>${esc(d.nombre)} · ${esc(f.nombre)}</h2>
+    <label for="mhNombres">Voluntarios (uno por línea)</label>
+    <textarea id="mhNombres" rows="5" placeholder="Un nombre por línea">${esc(c.personas.join('\n'))}</textarea>
+    <p class="muted" style="margin-bottom:0">Toca un nombre para añadirlo:</p>
+    <div id="mhSug">${hSugerencias().map(n => `<span class="chip" data-add="${esc(n)}">${esc(n)}</span>`).join('') || '<span class="muted">Aún no hay nombres sugeridos</span>'}</div>
+    <label style="display:flex;align-items:center;gap:10px;font-weight:500"><input type="checkbox" id="mhNA" style="width:auto;transform:scale(1.4)" ${c.na ? 'checked' : ''}> No aplica en esta franja (tachada; quita los nombres)</label>
+    <div class="barra" style="margin-top:12px"><button class="sec" id="mhCancelar">Cancelar</button><button class="ok" id="mhGuardarCelda" style="flex:2" data-d="${esc(dId)}" data-f="${esc(fId)}">Guardar</button></div>`);
+}
+function hModalDia(id) {
+  const H = DB.horarios, d = id ? H.dias.find(x => x.id === id) : null; if (id && !d) return;
+  hAbrirModal(`<h2>${d ? 'Cambiar día' : 'Nuevo día'}</h2>
+    <label for="mhNombre">Nombre del día</label><input id="mhNombre" value="${esc(d ? d.nombre : '')}" placeholder="Ej.: Jueves 12">
+    <label for="mhFecha">Fecha (opcional, para ver «Ahora»)</label><input id="mhFecha" type="date" value="${esc(d ? d.fecha || '' : '')}">
+    ${d ? `<div class="barra" style="margin-top:10px"><button class="sec" id="mhIzq">◀ Mover a la izquierda</button><button class="sec" id="mhDer">Mover a la derecha ▶</button></div>
+    <button class="sec" id="mhBorrarDia" style="width:100%;margin-top:8px;color:var(--rojo)" data-id="${esc(d.id)}">🗑️ Borrar este día</button>` : ''}
+    <div class="error" id="mhError"></div>
+    <div class="barra" style="margin-top:8px"><button class="sec" id="mhCancelar">Cancelar</button><button class="ok" id="mhGuardarDia" style="flex:2" data-id="${esc(d ? d.id : '')}">Guardar</button></div>`);
+}
+function hModalFranja(id) {
+  const H = DB.horarios, f = id ? H.franjas.find(x => x.id === id) : null; if (id && !f) return;
+  hAbrirModal(`<h2>${f ? 'Cambiar franja' : 'Nueva franja'}</h2>
+    <label for="mhNombre">Nombre de la franja</label><input id="mhNombre" value="${esc(f ? f.nombre : '')}" placeholder="Ej.: 22:00-00:30 o Cierre + Recarga">
+    <div class="barra"><div><label for="mhIni">Empieza (opcional)</label><input id="mhIni" type="time" value="${esc(f ? hHora(f.inicio) : '')}"></div><div><label for="mhFin">Termina (opcional)</label><input id="mhFin" type="time" value="${esc(f ? hHora(f.fin) : '')}"></div></div>
+    <p class="muted">Con hora de inicio y fin (y la fecha del día) la app enseña quién está de turno «Ahora». Si el nombre queda vacío se usa «inicio-fin».</p>
+    ${f ? `<div class="barra"><button class="sec" id="mhArriba">▲ Subir</button><button class="sec" id="mhAbajo">▼ Bajar</button></div>
+    <button class="sec" id="mhBorrarFranja" style="width:100%;margin-top:8px;color:var(--rojo)" data-id="${esc(f.id)}">🗑️ Borrar esta franja</button>` : ''}
+    <div class="error" id="mhError"></div>
+    <div class="barra" style="margin-top:8px"><button class="sec" id="mhCancelar">Cancelar</button><button class="ok" id="mhGuardarFranja" style="flex:2" data-id="${esc(f ? f.id : '')}">Guardar</button></div>`);
+}
+function hMover(arr, id, delta) { const i = arr.findIndex(x => x.id === id), j = i + delta; if (i < 0 || j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; }
+function hQuitarCeldas(campo, id) { const H = DB.horarios; for (const k of Object.keys(H.celdas)) { const [d, f] = k.split('|'); if ((campo === 'dia' ? d : f) === id) delete H.celdas[k]; } }
+$('#mhCaja').onclick = e => {
+  if (!puedeEditarHorario()) return;
+  const H = DB.horarios, b = e.target.closest('button, .chip'); if (!b) return;
+  if (b.classList.contains('chip')) {
+    const ta = $('#mhNombres'); const actuales = hParseNombres(ta.value); const n = b.dataset.add;
+    if (!actuales.some(x => normNombre(x) === normNombre(n))) actuales.push(n);
+    ta.value = actuales.join('\n'); $('#mhNA').checked = false; return;
+  }
+  switch (b.id) {
+    case 'mhCancelar': return hCerrarModal();
+    case 'mhGuardarCelda': {
+      const d = H.dias.find(x => x.id === b.dataset.d), f = H.franjas.find(x => x.id === b.dataset.f); if (!d || !f) return hCerrarModal();
+      const na = $('#mhNA').checked, personas = na ? [] : hParseNombres($('#mhNombres').value);
+      H.celdas[hClave(d.id, f.id)] = {personas, na, ts: Date.now()};
+      hCerrarModal(); return hGuardar(`${d.nombre} · ${f.nombre}: ${na ? 'no aplica' : personas.length ? personas.join(', ') : 'vacío'}`);
+    }
+    case 'mhGuardarDia': {
+      const nombre = $('#mhNombre').value.trim(), fecha = $('#mhFecha').value;
+      if (!nombre) return $('#mhError').textContent = 'Pon un nombre al día (ej.: Jueves 12).';
+      if (b.dataset.id) { const d = H.dias.find(x => x.id === b.dataset.id); if (!d) return hCerrarModal(); d.nombre = nombre; d.fecha = fecha; }
+      else H.dias.push({id: uid(), nombre, fecha});
+      hCerrarModal(); return hGuardar((b.dataset.id ? 'día cambiado: ' : 'día añadido: ') + nombre);
+    }
+    case 'mhGuardarFranja': {
+      const ini = $('#mhIni').value, fin = $('#mhFin').value; let nombre = $('#mhNombre').value.trim();
+      if (!nombre && ini && fin) nombre = ini + '-' + fin;
+      if (!nombre) return $('#mhError').textContent = 'Pon un nombre a la franja (ej.: 22:00-00:30).';
+      if ((ini && !fin) || (!ini && fin)) return $('#mhError').textContent = 'Pon la hora de inicio y la de fin, o deja las dos vacías.';
+      if (b.dataset.id) { const f = H.franjas.find(x => x.id === b.dataset.id); if (!f) return hCerrarModal(); Object.assign(f, {nombre, inicio: ini, fin}); }
+      else H.franjas.push({id: uid(), nombre, inicio: ini, fin});
+      hCerrarModal(); return hGuardar((b.dataset.id ? 'franja cambiada: ' : 'franja añadida: ') + nombre);
+    }
+    case 'mhIzq': case 'mhDer': { const id = $('#mhGuardarDia').dataset.id; if (hMover(H.dias, id, b.id === 'mhIzq' ? -1 : 1)) { hCerrarModal(); hGuardar('día movido'); } else toast('Ya está en el extremo'); return; }
+    case 'mhArriba': case 'mhAbajo': { const id = $('#mhGuardarFranja').dataset.id; if (hMover(H.franjas, id, b.id === 'mhArriba' ? -1 : 1)) { hCerrarModal(); hGuardar('franja movida'); } else toast('Ya está en el extremo'); return; }
+    case 'mhBorrarDia': { const d = H.dias.find(x => x.id === b.dataset.id); if (!d || !confirm(`¿Borrar el día «${d.nombre}» y todos sus nombres?`)) return;
+      H.dias = H.dias.filter(x => x.id !== d.id); hQuitarCeldas('dia', d.id); hCerrarModal(); return hGuardar('día borrado: ' + d.nombre); }
+    case 'mhBorrarFranja': { const f = H.franjas.find(x => x.id === b.dataset.id); if (!f || !confirm(`¿Borrar la franja «${f.nombre}» y todos sus nombres?`)) return;
+      H.franjas = H.franjas.filter(x => x.id !== f.id); hQuitarCeldas('franja', f.id); hCerrarModal(); return hGuardar('franja borrada: ' + f.nombre); }
+  }
+};
+$('#horariosCont').onclick = e => {
+  const t = e.target.closest('button, td[data-hd], th[data-hdia], th[data-hfr]'); if (!t) return;
+  const H = DB.horarios;
+  if (t.id === 'hImprimir') return imprimirHorarios();
+  if (t.id === 'hCsv') return descargar(`caja-horarios-${sufijo()}.csv`, aCSV(horariosCSVFilas()), 'text/csv;charset=utf-8');
+  if (!puedeEditarHorario()) return;
+  if (t.id === 'hEditar') { horarioEditaId = horarioEditando() ? null : sesion.id; return pintarHorarios(); }
+  if (!horarioEditando()) return;
+  if (t.dataset.hd) return hModalCelda(t.dataset.hd, t.dataset.hf);
+  if (t.dataset.hdia) return hModalDia(t.dataset.hdia);
+  if (t.dataset.hfr) return hModalFranja(t.dataset.hfr);
+  switch (t.id) {
+    case 'hNuevoDia': return hModalDia(null);
+    case 'hNuevaFranja': return hModalFranja(null);
+    case 'hCargarAnterior':
+      if ((H.dias.length || H.franjas.length) && !confirm('Esto sustituye los días y franjas actuales por los del año pasado (con los huecos del jueves que no aplicaban) y QUITA todos los nombres. ¿Seguir?')) return;
+      H.dias = HORARIO_ESTRUCTURA_ANTERIOR.dias.map(x => ({...x, fecha: ''})); H.franjas = HORARIO_ESTRUCTURA_ANTERIOR.franjas.map(x => ({...x}));
+      const ts = Date.now(); H.celdas = {};
+      for (const [d, f] of HORARIO_ESTRUCTURA_ANTERIOR.na || []) H.celdas[hClave(d, f)] = {personas: [], na: true, ts};
+      return hGuardar('cargada la estructura del año pasado (sin nombres, con huecos del jueves que no aplican)');
+    case 'hVaciarNombres':
+      if (!confirm('¿Quitar todos los nombres del cuadrante? Los días y franjas se quedan.')) return;
+      for (const k of Object.keys(H.celdas)) H.celdas[k] = {personas: [], na: !!H.celdas[k].na, ts: Date.now()};
+      return hGuardar('quitados todos los nombres');
+    case 'hBorrarTodo':
+      if (!confirm('¿Borrar el cuadrante entero (días, franjas y nombres)?')) return;
+      DB.horarios = Object.assign(horariosVacio(), {anio: H.anio}); return hGuardar('cuadrante borrado');
+  }
+};
+$('#horariosCont').onchange = e => {
+  if (e.target.id === 'hAnio' && horarioEditando()) { const a = parseInt(e.target.value, 10); if (a >= 2000 && a <= 2100) { DB.horarios.anio = a; hGuardar('año ' + a); } }
+};
+// Fusión de dos cuadrantes: añade días y franjas que falten (por id); en cada hueco gana el cambio más reciente.
+function juntarHorarios(dst, src) {
+  const r = {dias: 0, franjas: 0, celdas: 0};
+  if (!src || !Array.isArray(src.dias) || !Array.isArray(src.franjas)) return r;
+  for (const k of ['dias', 'franjas']) for (const x of src[k]) if (x && x.id && !dst[k].some(y => y.id === x.id)) { dst[k].push({...x}); r[k]++; }
+  for (const [k, c] of Object.entries(src.celdas || {})) {
+    const [d, f] = k.split('|');
+    if (!c || !Array.isArray(c.personas) || !dst.dias.some(x => x.id === d) || !dst.franjas.some(x => x.id === f)) continue;
+    const mio = dst.celdas[k];
+    if (!mio || (c.ts || 0) > (mio.ts || 0)) { dst.celdas[k] = {personas: c.personas.map(String), na: !!c.na, ts: c.ts || 0}; r.celdas++; }
+  }
+  return r;
+}
+function imprimirHorarios() {
+  const H = DB.horarios; if (!H.dias.length || !H.franjas.length) return toast('Todavía no hay cuadrante que imprimir');
+  $('#horarioPrint').innerHTML = `<h1>${esc(DB.ajustes.fiesta)} · Cuadrante de turnos ${esc(H.anio)}</h1>` + hTablaHTML(false) + `<p class="hNota">${esc(HORARIO_NOTA)}</p>`;
+  const st = document.createElement('style'); st.id = 'pageHorario'; st.textContent = '@media print{@page{size:A4 landscape;margin:8mm}}'; document.head.appendChild(st);
+  document.body.classList.add('impHorario');
+  const fin = () => { document.body.classList.remove('impHorario'); st.remove(); $('#horarioPrint').innerHTML = ''; window.removeEventListener('afterprint', fin); };
+  window.addEventListener('afterprint', fin); window.print();
+}
+setInterval(pintarHorarioAhora, 60000);
+
 
 /* ---- Instalable como app (PWA) ----
    Este archivo único genera su manifiesto e icono en memoria. Al publicarlo en https,
